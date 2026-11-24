@@ -1,0 +1,1426 @@
+{
+  "schema_version": "1.0",
+  "comparison_id": "comparison-ca59e9eda4b547a48b7f3935768c0e5d",
+  "spec_sha256": "33b938c03498dc3748e00720d84b89693ab515615b4eb701185acba0d7fb4302",
+  "declaration": {
+    "schema_version": "1.0",
+    "spec": {
+      "schema_version": "1.0",
+      "contract": {
+        "schema_version": "1.0",
+        "contract_id": "diff",
+        "revision": 1,
+        "family": "nulls_types",
+        "inputs": [
+          {
+            "name": "source",
+            "schema_spec": {
+              "columns": [
+                {
+                  "name": "ocid",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "award_id",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "currency",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "amount",
+                  "logical_type": {
+                    "kind": "decimal",
+                    "precision": 38,
+                    "scale": 2
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": {
+                    "comparison": "exact",
+                    "unit": "unspecified",
+                    "rounding": null,
+                    "rounding_justification": null,
+                    "tolerance": null
+                  },
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "value_state",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "currency_state",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "amount_state",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "release_date",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                },
+                {
+                  "name": "release_date_state",
+                  "logical_type": {
+                    "kind": "string"
+                  },
+                  "nullable": true,
+                  "null_policy": {
+                    "representations": [
+                      "null"
+                    ],
+                    "justification": null
+                  },
+                  "nan_policy": null,
+                  "numeric_policy": null,
+                  "temporal_policy": null,
+                  "allowed_values": []
+                }
+              ],
+              "keys": [
+                {
+                  "name": "diff_key",
+                  "columns": [
+                    "ocid",
+                    "award_id"
+                  ],
+                  "unique": true,
+                  "incomplete": "reject",
+                  "scope": {
+                    "kind": "table"
+                  }
+                }
+              ],
+              "multiplicity": "preserve",
+              "order": {
+                "kind": "ignored"
+              }
+            }
+          }
+        ],
+        "output": {
+          "name": "result",
+          "schema_spec": {
+            "columns": [
+              {
+                "name": "ocid",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "award_id",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "currency",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "amount",
+                "logical_type": {
+                  "kind": "decimal",
+                  "precision": 38,
+                  "scale": 2
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": {
+                  "comparison": "exact",
+                  "unit": "unspecified",
+                  "rounding": null,
+                  "rounding_justification": null,
+                  "tolerance": null
+                },
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "value_state",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "currency_state",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "amount_state",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "release_date",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              },
+              {
+                "name": "release_date_state",
+                "logical_type": {
+                  "kind": "string"
+                },
+                "nullable": true,
+                "null_policy": {
+                  "representations": [
+                    "null"
+                  ],
+                  "justification": null
+                },
+                "nan_policy": null,
+                "numeric_policy": null,
+                "temporal_policy": null,
+                "allowed_values": []
+              }
+            ],
+            "keys": [
+              {
+                "name": "diff_key",
+                "columns": [
+                  "ocid",
+                  "award_id"
+                ],
+                "unique": true,
+                "incomplete": "reject",
+                "scope": {
+                  "kind": "table"
+                }
+              }
+            ],
+            "multiplicity": "preserve",
+            "order": {
+              "kind": "ignored"
+            }
+          }
+        },
+        "preconditions": [],
+        "rules": []
+      },
+      "policy": {
+        "column_order": "significant",
+        "physical_types": "lossless",
+        "index": "ignore",
+        "justification": "Engine comparison: OCID/award_id are explicit columns; native pandas index is transport metadata. Compatible Arrow string widths/decimal precision may differ losslessly; values, scale, presence flags and multiplicity stay under the contract."
+      }
+    },
+    "reference": "expected",
+    "provenance": [
+      {
+        "path": "/spec/schema_version",
+        "origin": "default",
+        "detail": "Builder default; no observed values were used"
+      },
+      {
+        "path": "/spec/contract/schema_version",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/contract_id",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/revision",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/family",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/0/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/1/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/2/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/logical_type/precision",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/logical_type/scale",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/numeric_policy/comparison",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/numeric_policy/unit",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/numeric_policy/rounding",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/numeric_policy/rounding_justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/numeric_policy/tolerance",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/3/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/4/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/5/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/6/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/7/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/columns/8/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/columns/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/columns/1",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/unique",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/incomplete",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/keys/0/scope/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/multiplicity",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/inputs/0/schema_spec/order/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/0/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/1/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/2/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/logical_type/precision",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/logical_type/scale",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/numeric_policy/comparison",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/numeric_policy/unit",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/numeric_policy/rounding",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/numeric_policy/rounding_justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/numeric_policy/tolerance",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/3/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/4/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/5/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/6/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/7/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/logical_type/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/nullable",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/null_policy/representations/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/null_policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/nan_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/numeric_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/temporal_policy",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/columns/8/allowed_values",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/name",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/columns/0",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/columns/1",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/unique",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/incomplete",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/keys/0/scope/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/multiplicity",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/output/schema_spec/order/kind",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/preconditions",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/contract/rules",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/policy/column_order",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/policy/physical_types",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/policy/index",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/spec/policy/justification",
+        "origin": "user",
+        "detail": "Explicit caller selection"
+      },
+      {
+        "path": "/reference",
+        "origin": "default",
+        "detail": "Builder default; no observed values were used"
+      }
+    ]
+  },
+  "capture_options": {
+    "max_rows": 1000000,
+    "max_bytes": 268435456
+  }
+}

@@ -62,10 +62,18 @@ CREATE TABLE IF NOT EXISTS fact_adjudicacion (
     fecha_procedimiento DATE,
     fecha_adjudicacion DATE,
     entidad_surrogate_key BIGINT REFERENCES dim_entidad(entidad_surrogate_key),
-    proveedor_surrogate_key BIGINT REFERENCES dim_proveedor(proveedor_surrogate_key),
     item_surrogate_key BIGINT REFERENCES dim_item(item_surrogate_key),
     fecha_surrogate_key BIGINT REFERENCES dim_fecha(fecha_surrogate_key),
     UNIQUE (snapshot_id, ocid, award_id)
+);
+
+-- Bridge table: adjudicación ↔ proveedor (múltiples proveedores sin duplicar montos)
+CREATE TABLE IF NOT EXISTS adjudicacion_proveedor (
+    adjudicacion_proveedor_id BIGINT PRIMARY KEY,
+    fact_id BIGINT NOT NULL REFERENCES fact_adjudicacion(fact_id),
+    proveedor_surrogate_key BIGINT NOT NULL REFERENCES dim_proveedor(proveedor_surrogate_key),
+    proveedor_rol VARCHAR(50),  -- 'supplier', 'beneficial_owner', etc.
+    UNIQUE (fact_id, proveedor_surrogate_key)
 );
 
 -- Table for reconciliation exceptions
@@ -85,3 +93,5 @@ CREATE TABLE IF NOT EXISTS recon_excepciones (
 CREATE INDEX IF NOT EXISTS idx_fact_snapshot ON fact_adjudicacion(snapshot_id);
 CREATE INDEX IF NOT EXISTS idx_fact_ocid ON fact_adjudicacion(ocid);
 CREATE INDEX IF NOT EXISTS idx_fact_award ON fact_adjudicacion(award_id);
+CREATE INDEX IF NOT EXISTS idx_bridge_fact ON adjudicacion_proveedor(fact_id);
+CREATE INDEX IF NOT EXISTS idx_bridge_proveedor ON adjudicacion_proveedor(proveedor_surrogate_key);

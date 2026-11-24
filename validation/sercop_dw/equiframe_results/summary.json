@@ -1,0 +1,137 @@
+{
+  "schema": "equiframe.sercop-2025-comparison.v1",
+  "snapshot_id": "20251012",
+  "families": [
+    "nulls_types",
+    "joins",
+    "aggregations"
+  ],
+  "engines": [
+    "pandas",
+    "polars",
+    "duckdb"
+  ],
+  "results": {
+    "nulls_types": {
+      "expected_rows": 180,
+      "engines": {
+        "pandas": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-946e07f1c2144e31b24cf7bd5a1807a9"
+        },
+        "polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-ec74b2deb47f4086af9520eca43ab6e1"
+        },
+        "duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-8ae2f3f17b9a4b07b8fc1fac9f729199"
+        }
+      },
+      "peer": {
+        "pandas-polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "pandas-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "polars-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        }
+      }
+    },
+    "joins": {
+      "expected_rows": 180,
+      "engines": {
+        "pandas": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-8a889a64ecf24407b0ed640c9476820c"
+        },
+        "polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-89bca493ed0d4ddab568a54de36f36f2"
+        },
+        "duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-9c85f8a123434dd1a99f2f608bdb894f"
+        }
+      },
+      "peer": {
+        "pandas-polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "pandas-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "polars-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        }
+      }
+    },
+    "aggregations": {
+      "expected_rows": 2,
+      "engines": {
+        "pandas": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-1817b1c426014e46ace40a78874298a4"
+        },
+        "polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-11ee1372fa5647eb80f98f3c5507f7aa"
+        },
+        "duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0,
+          "comparison_id": "comparison-96ebf9128b83452b92310e892948ab22"
+        }
+      },
+      "peer": {
+        "pandas-polars": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "pandas-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        },
+        "polars-duckdb": {
+          "state": "equivalent",
+          "complete": true,
+          "difference_records": 0
+        }
+      }
+    }
+  },
+  "all_passed": true
+}

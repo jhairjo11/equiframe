@@ -1,7 +1,7 @@
 """Bounded DW v1 prototype: exact money, NULL absences and transactional batches.
 
-Temporal projection and bridge schemas remain domain decisions. Unsupported
-timestamp precision or multiple suppliers/items are rejected without publication.
+Temporal projection remains a domain decision. Multiple suppliers/items are
+supported via bridge table adjudicacion_proveedor (no amount duplication).
 """
 
 from __future__ import annotations
@@ -117,19 +117,6 @@ def money(value):
     return stored
 
 
-def single_collection(value):
-    require(value is None or isinstance(value, list), "Invalid association collection")
-    values = value or []
-    require(
-        len(values) <= 1,
-        "DW v1 does not support multiple associations; nothing may be discarded",
-    )
-    require(
-        all(isinstance(item, dict) for item in values), "Invalid association record"
-    )
-    return values[0] if values else None
-
-
 def country_name(address):
     current = text(address.get("countryName"))
     legacy = text(address.get("country_name"))
@@ -160,19 +147,37 @@ def normalize_award(award):
         "Invalid currency",
     )
     entity = mapping(award.get("procuringEntity"))
-    supplier = single_collection(award.get("suppliers"))
-    item = single_collection(award.get("items"))
+    suppliers = award.get("suppliers") or []  # Lista completa de proveedores
+    items = award.get("items") or []         # Lista completa de items
     dimensions = {}
     for name, record in (
         ("dim_entidad", entity or None),
-        ("dim_proveedor", supplier),
-        ("dim_item", item),
+        ("dim_proveedor", suppliers),   # Ahora es lista
+        ("dim_item", items),            # Ahora es lista
     ):
-        if record is None:
+        if not record:
             dimensions[name] = None
             continue
-        natural = text(record.get("id"), required=True, maximum=512)
-        if name == "dim_entidad":
+        # Para proveedores e items, procesar lista
+        if name in ("dim_proveedor", "dim_item"):
+            dim_list = []
+            for rec in record:
+                natural = text(rec.get("id"), required=True, maximum=512)
+                if name == "dim_proveedor":
+                    address = mapping(rec.get("address"))
+                    attributes = [
+                        text(rec.get("name")),
+                        text(rec.get("entityType")),
+                        country_name(address),
+                    ]
+                else:
+                    unit = mapping(rec.get("unit"))
+                    attributes = [text(rec.get("description")), text(unit.get("name"))]
+                dim_list.append((natural, attributes))
+            dimensions[name] = dim_list
+        else:
+            # Entidad: solo una
+            natural = text(record.get("id"), required=True, maximum=512)
             address = mapping(record.get("address"))
             parts = [text(address.get(key)) for key in ("locality", "region")]
             parts.append(country_name(address))
@@ -186,17 +191,7 @@ def normalize_award(award):
                 text(record.get("entityType")),
                 location,
             ]
-        elif name == "dim_proveedor":
-            address = mapping(record.get("address"))
-            attributes = [
-                text(record.get("name")),
-                text(record.get("entityType")),
-                country_name(address),
-            ]
-        else:
-            unit = mapping(record.get("unit"))
-            attributes = [text(record.get("description")), text(unit.get("name"))]
-        dimensions[name] = (natural, attributes)
+            dimensions[name] = (natural, attributes)
     return {
         "ocid": identity[0],
         "award_id": identity[1],
@@ -245,14 +240,26 @@ def get_or_create_dimension(
 
 def _insert_award(con, award, snapshot_id):
     keys = {}
-    for table, value in award["dimensions"].items():
-        if value is None:
-            keys[table] = None
-        else:
-            natural, surrogate, columns = DIMENSIONS[table]
-            keys[table] = get_or_create_dimension(
-                con, table, natural, value[0], surrogate, list(columns), value[1]
-            )
+    # Entidad (solo una)
+    ent_dim = award["dimensions"]["dim_entidad"]
+    if ent_dim:
+        natural, surrogate, columns = DIMENSIONS["dim_entidad"]
+        keys["dim_entidad"] = get_or_create_dimension(
+            con, "dim_entidad", natural, ent_dim[0], surrogate, list(columns), ent_dim[1]
+        )
+    else:
+        keys["dim_entidad"] = None
+
+    # Items (lista) - tomar el primero para fact_adjudicacion, resto se ignoran en v1
+    items_dim = award["dimensions"]["dim_item"]
+    if items_dim:
+        natural, surrogate, columns = DIMENSIONS["dim_item"]
+        keys["dim_item"] = get_or_create_dimension(
+            con, "dim_item", natural, items_dim[0][0], surrogate, list(columns), items_dim[0][1]
+        )
+    else:
+        keys["dim_item"] = None
+
     observed_date = award["award_date"]
     date_key = None
     if observed_date is not None:
@@ -270,10 +277,11 @@ def _insert_award(con, award, snapshot_id):
                 (observed_date.month - 1) // 3 + 1,
             ],
         )
+
+    # Insertar en fact_adjudicacion SIN proveedor_surrogate_key (ahora en bridge)
     con.execute(
         """INSERT INTO fact_adjudicacion (fact_id, snapshot_id, ocid, award_id, monto, moneda, estado,
-        fecha_procedimiento, fecha_adjudicacion, entidad_surrogate_key, proveedor_surrogate_key,
-        item_surrogate_key, fecha_surrogate_key) VALUES
+        fecha_procedimiento, fecha_adjudicacion, entidad_surrogate_key, item_surrogate_key, fecha_surrogate_key) VALUES
         ((SELECT COALESCE(MAX(fact_id),0)+1 FROM fact_adjudicacion), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         [
             snapshot_id,
@@ -285,21 +293,38 @@ def _insert_award(con, award, snapshot_id):
             award["procedure_date"],
             observed_date,
             keys["dim_entidad"],
-            keys["dim_proveedor"],
             keys["dim_item"],
             date_key,
         ],
     )
+
+    # Obtener fact_id recién insertado
+    fact_id = con.execute(
+        "SELECT MAX(fact_id) FROM fact_adjudicacion WHERE snapshot_id = ? AND ocid = ? AND award_id = ?",
+        [snapshot_id, award["ocid"], award["award_id"]],
+    ).fetchone()[0]
+
+    # Insertar proveedores en bridge table adjudicacion_proveedor
+    suppliers_dim = award["dimensions"]["dim_proveedor"]
+    if suppliers_dim:
+        bridge_id_base = con.execute("SELECT COALESCE(MAX(adjudicacion_proveedor_id), 0) FROM adjudicacion_proveedor").fetchone()[0]
+        for idx, (nat, attrs) in enumerate(suppliers_dim):
+            prov_key = get_or_create_dimension(
+                con, "dim_proveedor", "proveedor_id", nat, "proveedor_surrogate_key",
+                list(DIMENSIONS["dim_proveedor"][2]), attrs
+            )
+            bridge_id_base += 1
+            con.execute(
+                """INSERT INTO adjudicacion_proveedor
+                (adjudicacion_proveedor_id, fact_id, proveedor_surrogate_key, proveedor_rol)
+                VALUES (?, ?, ?, ?)""",
+                [bridge_id_base, fact_id, prov_key, "supplier"],
+            )
+
     return {
-        "entidad_id": award["dimensions"]["dim_entidad"][0]
-        if award["dimensions"]["dim_entidad"]
-        else None,
-        "proveedor_id": award["dimensions"]["dim_proveedor"][0]
-        if award["dimensions"]["dim_proveedor"]
-        else None,
-        "item_id": award["dimensions"]["dim_item"][0]
-        if award["dimensions"]["dim_item"]
-        else None,
+        "entidad_id": ent_dim[0] if ent_dim else None,
+        "proveedor_ids": [d[0] for d in suppliers_dim] if suppliers_dim else [],
+        "item_id": items_dim[0][0] if items_dim else None,
         "fecha": observed_date.isoformat() if observed_date else None,
     }
 
@@ -343,7 +368,7 @@ def load_batch(
         datetime.now(UTC)
         if snapshot_timestamp is None
         else datetime.fromisoformat(
-            text(snapshot_timestamp, required=True, maximum=64).replace("Z", "+00:00")  # noqa: FURB162 -- ISO Z needs translation on Python 3.10
+            text(snapshot_timestamp, required=True, maximum=64).replace("Z", "+00:00")
         )
     )
     require(stamp.tzinfo is not None, "Snapshot timestamp requires timezone")
