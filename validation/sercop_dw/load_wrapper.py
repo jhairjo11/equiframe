@@ -176,8 +176,9 @@ def load_cohort_2025_optimized(
     awards_count = con.execute("SELECT COUNT(*) FROM awards_enriched").fetchone()[0]
     print(f"  {awards_count:,} awards enriquecidos")
 
-    # ───── dim_fecha (fechas de adjudicación) ─────
+    # ───── dim_fecha (fechas de adjudicación Y procedimiento) ─────
     # Insertar dim_fecha ANTES de fact_adjudicacion por FK constraint
+    # Incluir ambas fechas: date (adjudicación) y contractPeriod_startDate (procedimiento)
     print("Cargando dim_fecha...")
     con.execute("""
         INSERT OR IGNORE INTO dim_fecha (fecha_surrogate_key, fecha, "año", mes, "día", trimestre)
@@ -196,6 +197,14 @@ def load_cohort_2025_optimized(
                 END as fecha_adj
             FROM awards_enriched
             WHERE date IS NOT NULL AND date != ''
+            UNION
+            SELECT
+                CASE
+                    WHEN contractPeriod_startDate LIKE '%T%' THEN CAST(SUBSTRING(contractPeriod_startDate, 1, 10) AS DATE)
+                    ELSE CAST(contractPeriod_startDate AS DATE)
+                END as fecha_adj
+            FROM awards_enriched
+            WHERE contractPeriod_startDate IS NOT NULL AND contractPeriod_startDate != ''
         )
     """)
 
@@ -204,6 +213,7 @@ def load_cohort_2025_optimized(
 
     # Insertar en fact_adjudicacion (una fila por award, sin duplicar montos)
     # Parsear fechas de forma robusta
+    # Usar contractPeriod_startDate (fecha_procedimiento) para fecha_surrogate_key
     con.execute("""
         INSERT INTO fact_adjudicacion (
             fact_id, snapshot_id, ocid, award_id, monto, moneda, estado,
@@ -231,9 +241,9 @@ def load_cohort_2025_optimized(
             e.entidad_surrogate_key,
             NULL,
             CASE
-                WHEN ae.date = '' THEN NULL
-                WHEN ae.date LIKE '%T%' THEN CAST(strftime(CAST(SUBSTRING(ae.date, 1, 10) AS DATE), '%Y%m%d') AS BIGINT)
-                ELSE CAST(strftime(CAST(ae.date AS DATE), '%Y%m%d') AS BIGINT)
+                WHEN ae.contractPeriod_startDate = '' THEN NULL
+                WHEN ae.contractPeriod_startDate LIKE '%T%' THEN CAST(strftime(CAST(SUBSTRING(ae.contractPeriod_startDate, 1, 10) AS DATE), '%Y%m%d') AS BIGINT)
+                ELSE CAST(strftime(CAST(ae.contractPeriod_startDate AS DATE), '%Y%m%d') AS BIGINT)
             END
         FROM awards_enriched ae
         LEFT JOIN dim_entidad e ON ae.buyer_id = e.entidad_id
@@ -259,17 +269,7 @@ def load_cohort_2025_optimized(
     bridge_count = con.execute("SELECT COUNT(*) FROM adjudicacion_proveedor WHERE fact_id IN (SELECT fact_id FROM fact_adjudicacion WHERE snapshot_id = ?)", [snapshot_id]).fetchone()[0]
     print(f"  {bridge_count:,} relaciones en adjudicacion_proveedor")
 
-    # ───── Actualizar fact_adjudicacion con fecha_surrogate_key correcta ─────
-    con.execute("""
-        UPDATE fact_adjudicacion
-        SET fecha_surrogate_key = (
-            CASE WHEN fecha_adjudicacion IS NOT NULL
-                 THEN CAST(strftime(fecha_adjudicacion, '%Y%m%d') AS BIGINT)
-                 ELSE NULL END
-        )
-        WHERE snapshot_id = ? AND fecha_surrogate_key IS NULL
-    """, [snapshot_id])
-
+    
     # ───── Stats finales ─────
     stats = {
         "snapshot_id": snapshot_id,
@@ -283,7 +283,10 @@ def load_cohort_2025_optimized(
     con.close()
     print("\n[OK] Carga completada:")
     for k, v in stats.items():
-        print(f"  {k}: {v:,}")
+        if isinstance(v, int):
+            print(f"  {k}: {v:,}")
+        else:
+            print(f"  {k}: {v}")
 
     return stats
 

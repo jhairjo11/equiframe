@@ -38,9 +38,9 @@ def export_dw_to_arrow(db_path: Path, snapshot_id: str, output_dir: Path):
     print("Exportando awards...")
     awards_df = con.execute("""
         SELECT
-            f.ocid,
-            f.award_id,
-            f.moneda as currency,
+            CAST(f.ocid AS VARCHAR) as ocid,
+            CAST(f.award_id AS VARCHAR) as award_id,
+            CAST(f.moneda AS VARCHAR) as currency,
             CAST(f.monto AS VARCHAR) as amount,
             CASE WHEN f.monto IS NULL THEN 'null' ELSE 'present' END as value_state,
             CASE WHEN f.moneda IS NULL THEN 'not_applicable'
@@ -66,17 +66,19 @@ def export_dw_to_arrow(db_path: Path, snapshot_id: str, output_dir: Path):
     else:
         scale = 2
 
-    # Convert amount strings to Decimal for Arrow
+    # Convert amount strings to Decimal for Arrow, handle NaN from pandas
+    import math
     awards_df = awards_df.copy()
-    awards_df['amount'] = awards_df['amount'].apply(lambda x: Decimal(x) if x is not None and x != '' else None)
+    awards_df['amount'] = awards_df['amount'].apply(lambda x: Decimal(x) if x is not None and x != '' and not (isinstance(x, float) and math.isnan(x)) else None)
 
     # Create Arrow table without pandas metadata
     arrays = []
     for col in awards_df.columns:
         if col == 'amount':
-            arrays.append(pa.array([Decimal(x) if x is not None and x != '' else None for x in awards_df[col]], type=pa.decimal128(38, scale)))
+            arrays.append(pa.array([Decimal(x) if x is not None and x != '' and not (isinstance(x, float) and math.isnan(x)) else None for x in awards_df[col]], type=pa.decimal128(38, scale)))
         else:
-            arrays.append(pa.array(awards_df[col].tolist()))
+            # Handle NaN in string columns
+            arrays.append(pa.array([x if x is not None and not (isinstance(x, float) and math.isnan(x)) else None for x in awards_df[col]]))
 
     awards_schema = pa.schema([
         ("ocid", pa.string()),
@@ -93,7 +95,7 @@ def export_dw_to_arrow(db_path: Path, snapshot_id: str, output_dir: Path):
     print("Exportando releases...")
     releases_df = con.execute("""
         SELECT
-            f.ocid,
+            CAST(f.ocid AS VARCHAR) as ocid,
             CAST(MIN(f.fecha_adjudicacion) AS VARCHAR) as release_date,
             CASE WHEN MIN(f.fecha_adjudicacion) IS NULL THEN 'null' ELSE 'present' END as release_date_state
         FROM fact_adjudicacion f
@@ -102,8 +104,11 @@ def export_dw_to_arrow(db_path: Path, snapshot_id: str, output_dir: Path):
         ORDER BY f.ocid
     """, [snapshot_id]).fetchdf()
 
-    # Create releases table without pandas metadata
-    releases_arrays = [pa.array(releases_df[col].tolist()) for col in releases_df.columns]
+    # Create releases table without pandas metadata - handle NaN
+    import math
+    releases_arrays = []
+    for col in releases_df.columns:
+        releases_arrays.append(pa.array([x if x is not None and not (isinstance(x, float) and math.isnan(x)) else None for x in releases_df[col]]))
     releases_schema = pa.schema([
         ("ocid", pa.string()),
         ("release_date", pa.string()),
@@ -137,7 +142,17 @@ def build_expected(family: str, awards_table: pa.Table, releases_table: pa.Table
 
     def make_table_no_metadata(df, schema):
         """Create Arrow table from pandas DataFrame without pandas metadata."""
-        arrays = [pa.array(df[col].tolist()) for col in df.columns]
+        import math
+        arrays = []
+        for col in df.columns:
+            # Convert pandas NA/NaN to None for PyArrow
+            vals = []
+            for x in df[col]:
+                if x is None or (isinstance(x, float) and math.isnan(x)) or (hasattr(x, '__class__') and x.__class__.__name__ == 'NAType'):
+                    vals.append(None)
+                else:
+                    vals.append(x)
+            arrays.append(pa.array(vals))
         return pa.Table.from_arrays(arrays, schema=schema)
 
     if family == "nulls_types":
@@ -178,7 +193,17 @@ def run_native_outputs(family: str, awards_table: pa.Table, releases_table: pa.T
 
     def make_table_no_metadata(df, schema):
         """Create Arrow table from pandas DataFrame without pandas metadata."""
-        arrays = [pa.array(df[col].tolist()) for col in df.columns]
+        import math
+        arrays = []
+        for col in df.columns:
+            # Convert pandas NA/NaN to None for PyArrow
+            vals = []
+            for x in df[col]:
+                if x is None or (isinstance(x, float) and math.isnan(x)) or (hasattr(x, '__class__') and x.__class__.__name__ == 'NAType'):
+                    vals.append(None)
+                else:
+                    vals.append(x)
+            arrays.append(pa.array(vals))
         return pa.Table.from_arrays(arrays, schema=schema)
 
     # Pandas
