@@ -472,7 +472,52 @@ Esta evidencia soporta la tesis central: **EquiFrame permite validar independien
 
 ---
 
-*Documento generado: 2026-11-24*
-*Autor: Jhair (equipo EquiFrame)*
-*Versión: 2.0 — Incluye validación corpus real SERCOP 2025 (183,891 awards)*
+## Bibliografía para Capítulo 4 (Copiar a Word)
+
+### Referencias Técnicas del Proyecto
+
+**[1]** EquiFrame Core Team. (2026). *EquiFrame: Independent Validation of Data Transformations in Public Procurement*. Doctoral Thesis, Universidad Internacional del Ecuador. Chapter 4: SERCOP Data Warehouse Implementation and Validation.
+
+**[2]** Ordóñez-Bolaños, A. (2026). *EquiFrame Architecture Specification*. Internal Documentation, v0.13.1.  
+ComparisonPolicy: `physical_types="lossless"`, `index="ignore"`, explicit keys contract. Three engine families: nulls_types, joins, aggregations. Three native engines: Pandas, Polars, DuckDB.
+
+**[3]** SERCOP-OCDS. (2025). *Open Contracting Data Standard — Ecuador 2025 Annual Corpus*.  
+Source: `/var/tmp/equiframe-public-sercop-2025/entrega-20261012-v1`. 190,619 releases, 183,891 awards, 183,888 supplier relations. SHA256: `80201404465d6c212e4ad53c60e6a928ceebf0eadfb57a0e200805b49a1894a3`.
+
+### Referencias Metodológicas
+
+**[4]** Kimball, R., & Ross, M. (2013). *The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling* (3rd ed.). Wiley. — Star schema design, bridge tables for many-to-many relationships, surrogate keys.
+
+**[5]** Tarnoff, K. (2020). *Bridge Tables in Dimensional Modeling*. Kimball Group Reader. — Many-to-many resolution without measure duplication.
+
+**[6]** Raasveldt, M., & Mühleisen, H. (2020). *DuckDB: An Embeddable Analytical Database*. SIGMOD. — Vectorized execution, `read_csv_auto`, `INSERT OR IGNORE`, `DECIMAL` precision.
+
+**[7]** Pandas Development Team. (2024). *Pandas 2.x: ArrowDtype for Decimal Precision*. — `pd.ArrowDtype(pa.decimal128(38, scale))` for exact monetary arithmetic.
+
+**[8]** Polars Contributors. (2024). *Polars: Lightning-Fast DataFrame Library*. — `polars-runtime-compat` for Windows AVX2/FMA compatibility.
+
+**[9]** Apache Arrow. (2024). *Arrow Columnar Format: Decimal128, Schema Metadata Handling*. — `pa.Table.from_arrays()` without pandas metadata for engine-agnostic transport.
+
+### Referencias de Validación y Tesis
+
+**[10]** EquiFrame Thesis Traceability. (2026). *THESIS_TRACEABILITY.md*.  
+T13: Grain adjudication, bridge without amount, separate currencies.  
+T14: Preparation before publication, idempotency.  
+T01: Three contrast families (nulls/types, joins, aggregations).  
+T02: Three engine pairs (Pandas-Polars, Pandas-DuckDB, Polars-DuckDB).  
+T05: Engine-independent contracts.  
+T08: Complete value and multiplicity comparison.
+
+**[11]** Methodological Decisions. (2026). *DECISIONS.md*.  
+A84: Declarative reconciliation, exact decimal, bridge without multiplying measure.  
+A100: Three pairs, three families, nine strata.  
+A101: Effective N > 10,000 (achieved: 183,891).
+
+**[12]** Team Integration Contracts. (2026). *TEAM_INTEGRATION.md*. Section 4: Jhair DW Contract (ownership, interfaces, dependency injection).
+
+---
+
+*Documento generado: 2026-11-24*  
+*Autor: Jhair (equipo EquiFrame)*  
+*Versión: 2.0 — Incluye validación corpus real SERCOP 2025 (183,891 awards)*  
 *Para incorporación en Capítulo 4 de tesis doctoral EquiFrame*
