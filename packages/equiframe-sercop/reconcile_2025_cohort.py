@@ -49,13 +49,56 @@ def clean_date(val: str | None) -> str | None:
     return val[:10] if len(val) >= 10 else None
 
 
+def extract_year(val: str | None) -> int | None:
+    """Extrae año de string ISO (con/sin T, con/sin timezone)."""
+    if val is None or val == "":
+        return None
+    if "T" in val:
+        val = val.split("T")[0]
+    if len(val) >= 4:
+        try:
+            return int(val[:4])
+        except ValueError:
+            return None
+    return None
+
+
+def load_csv_source_with_cohort(csv_dir: Path, cohort_year: int | None = None):
+    """Carga CSVs de origen en DuckDB como vistas, opcionalmente filtrando por año de cohorte."""
+    con = duckdb.connect(":memory:")
+
+    awards_csv = str(csv_dir / "awards_2025.csv")
+    releases_csv = str(csv_dir / "releases_2025.csv")
+    suppliers_csv = str(csv_dir / "suppliers_2025.csv")
+
+    con.execute(f"CREATE VIEW awards_src AS SELECT * FROM read_csv_auto('{awards_csv}', ALL_VARCHAR=1)")
+    con.execute(f"CREATE VIEW releases_src AS SELECT * FROM read_csv_auto('{releases_csv}', ALL_VARCHAR=1)")
+    con.execute(f"CREATE VIEW suppliers_src AS SELECT * FROM read_csv_auto('{suppliers_csv}', ALL_VARCHAR=1)")
+
+    if cohort_year is not None:
+        # Filtrar awards por release.date año = cohort_year
+        # Join awards con releases en ocid (y release_id si disponible)
+        con.execute(f"""
+            CREATE VIEW awards_cohort AS
+            SELECT a.*
+            FROM awards_src a
+            JOIN releases_src r ON a.ocid = r.ocid AND a.release_id = r.id
+            WHERE CAST(SUBSTRING(r.date, 1, 4) AS INTEGER) = {cohort_year}
+        """)
+        print(f"Filtro cohorte aplicado: release.date año = {cohort_year}")
+        return con, "awards_cohort"
+    else:
+        return con, "awards_src"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Reconciliación cohorte 2025 CSV vs DW")
     parser.add_argument("--csv-dir", type=Path, required=True, help="Directorio con CSVs de la cohorte 2025")
     parser.add_argument("--snapshot-id", required=True, help="ID del snapshot a reconciliar")
     parser.add_argument("--db-path", type=Path, default=Path("dw_sercop.duckdb"), help="Ruta a base DuckDB DW")
-    parser.add_argument("--mode", choices=["summary", "detail"], default="summary")
+    parser.add_argument("--mode", choices=["summary", "detail", "cohort"], default="summary")
     parser.add_argument("--max-exceptions", type=int, default=100)
+    parser.add_argument("--cohort-year", type=int, default=2025, help="Año de publicación para filtro cohorte (release.date)")
     args = parser.parse_args()
 
     # Conectar DW
@@ -67,17 +110,36 @@ def main():
         print(f"ERROR: Snapshot {args.snapshot_id} no existe en DW", file=sys.stderr)
         return 1
 
-    # Cargar fuente CSV en memoria
+    # Cargar fuente CSV en memoria (con filtro cohorte si se especifica)
     print("Cargando CSVs de origen...")
-    src = load_csv_source(args.csv_dir)
+    cohort_year = args.cohort_year if args.mode == "cohort" else None
+    src, awards_view = load_csv_source_with_cohort(args.csv_dir, cohort_year)
+
+    # Para modo cohorte, también crear la vista en el DW para poder filtrar
+    if args.mode == "cohort":
+        print("Creando vista de cohorte en DW...")
+        awards_csv = str(args.csv_dir / "awards_2025.csv")
+        releases_csv = str(args.csv_dir / "releases_2025.csv")
+        dw.execute(f"CREATE VIEW awards_src AS SELECT * FROM read_csv_auto('{awards_csv}', ALL_VARCHAR=1)")
+        dw.execute(f"CREATE VIEW releases_src AS SELECT * FROM read_csv_auto('{releases_csv}', ALL_VARCHAR=1)")
+        dw.execute(f"""
+            CREATE VIEW awards_cohort AS
+            SELECT a.*
+            FROM awards_src a
+            JOIN releases_src r ON a.ocid = r.ocid AND a.release_id = r.id
+            WHERE CAST(SUBSTRING(r.date, 1, 4) AS INTEGER) = {cohort_year}
+        """)
 
     # ───── Estadísticas globales ─────
     print("\n" + "=" * 60)
-    print("ESTADÍSTICAS GLOBALES")
+    if args.mode == "cohort":
+        print("ESTADÍSTICAS GLOBALES (COHORTE: release.date año = {})".format(cohort_year))
+    else:
+        print("ESTADÍSTICAS GLOBALES (ANUAL: todos los datos)")
     print("=" * 60)
 
     # Conteo origen
-    src_awards = src.execute("SELECT COUNT(*) FROM awards_src").fetchone()[0]
+    src_awards = src.execute(f"SELECT COUNT(*) FROM {awards_view}").fetchone()[0]
     src_releases = src.execute("SELECT COUNT(*) FROM releases_src").fetchone()[0]
     src_suppliers = src.execute("SELECT COUNT(*) FROM suppliers_src").fetchone()[0]
     print(f"Origen CSV - Awards: {src_awards:,}, Releases: {src_releases:,}, Suppliers: {src_suppliers:,}")
@@ -93,17 +155,23 @@ def main():
     """, [args.snapshot_id]).fetchone()[0]
     print(f"DW - Awards: {dw_awards:,}, Entidades: {dw_entidades:,}, Proveedores: {dw_proveedores:,}, Bridge: {dw_bridge:,}")
 
+    if args.mode == "cohort":
+        # Para modo cohorte, también mostrar diferencia esperada
+        print(f"\nDiferencia Awards (Origen Cohorte vs DW Anual): {src_awards - dw_awards:+,}")
+        print(f"  Nota: DW contiene datos anuales completos ({dw_awards:,})")
+        print(f"  Cohorte filtra por release.date año = {cohort_year} ({src_awards:,})")
+
     # ───── Comparación por moneda ─────
     print("\n" + "=" * 60)
     print("COMPARACIÓN POR MONEDA")
     print("=" * 60)
 
-    src_moneda = src.execute("""
+    src_moneda = src.execute(f"""
         SELECT
             COALESCE(NULLIF(currency, ''), 'NULL') as moneda,
             COUNT(*) as cnt,
             SUM(CASE WHEN amount = '' THEN 0 ELSE CAST(amount AS DECIMAL(18,2)) END) as total
-        FROM awards_src
+        FROM {awards_view}
         GROUP BY 1
         ORDER BY 2 DESC
     """).fetchall()
@@ -138,11 +206,11 @@ def main():
     print("COMPARACIÓN POR ESTADO")
     print("=" * 60)
 
-    src_estado = src.execute("""
+    src_estado = src.execute(f"""
         SELECT
             COALESCE(NULLIF(status, ''), 'NULL') as estado,
             COUNT(*) as cnt
-        FROM awards_src
+        FROM {awards_view}
         GROUP BY 1
         ORDER BY 2 DESC
     """).fetchall()
@@ -174,13 +242,13 @@ def main():
     print("COMPARACIÓN POR ENTIDAD (Top 20 por volumen origen)")
     print("=" * 60)
 
-    src_ent = src.execute("""
+    src_ent = src.execute(f"""
         SELECT
             r.buyer_id,
             r.buyer_name,
             COUNT(*) as cnt,
             SUM(CASE WHEN a.amount = '' THEN 0 ELSE CAST(a.amount AS DECIMAL(18,2)) END) as total
-        FROM awards_src a
+        FROM {awards_view} a
         JOIN releases_src r ON a.ocid = r.ocid AND a.release_id = r.id
         GROUP BY 1, 2
         ORDER BY 3 DESC
@@ -219,35 +287,60 @@ def main():
     print("VALIDACIÓN BRIDGE TABLE adjudicacion_proveedor")
     print("=" * 60)
 
-    # Proveedores por award en origen
-    src_sup_award = src.execute("""
+    # Todos los awards en origen (con y sin proveedores) - usando vista filtrada
+    src_all_awards = src.execute(f"""
+        SELECT ocid, id as award_id
+        FROM {awards_view}
+    """).fetchall()
+
+    # Proveedores por award en origen - FILTRAR por awards en cohorte
+    src_sup_award = src.execute(f"""
         SELECT
-            ocid, award_id,
+            s.ocid, s.award_id,
             COUNT(*) as num_suppliers
-        FROM suppliers_src
+        FROM suppliers_src s
+        JOIN {awards_view} a ON s.ocid = a.ocid AND s.award_id = a.id
         GROUP BY 1, 2
     """).fetchall()
 
-    # Proveedores por award en DW (via bridge)
-    dw_sup_award = dw.execute("""
-        SELECT
-            f.ocid, f.award_id,
-            COUNT(*) as num_suppliers
-        FROM fact_adjudicacion f
-        JOIN adjudicacion_proveedor ap ON f.fact_id = ap.fact_id
-        WHERE f.snapshot_id = ?
-        GROUP BY 1, 2
-    """, [args.snapshot_id]).fetchall()
+    # Proveedores por award en DW (via bridge) - LEFT JOIN para incluir awards sin proveedores
+    # Para modo cohorte, filtrar DW por awards que están en la cohorte
+    if args.mode == "cohort":
+        dw_sup_award = dw.execute(f"""
+            SELECT
+                f.ocid, f.award_id,
+                COUNT(ap.proveedor_surrogate_key) as num_suppliers
+            FROM fact_adjudicacion f
+            LEFT JOIN adjudicacion_proveedor ap ON f.fact_id = ap.fact_id
+            WHERE f.snapshot_id = ?
+              AND EXISTS (
+                  SELECT 1 FROM {awards_view} a
+                  WHERE a.ocid = f.ocid AND a.id = f.award_id
+              )
+            GROUP BY 1, 2
+        """, [args.snapshot_id]).fetchall()
+    else:
+        dw_sup_award = dw.execute("""
+            SELECT
+                f.ocid, f.award_id,
+                COUNT(ap.proveedor_surrogate_key) as num_suppliers
+            FROM fact_adjudicacion f
+            LEFT JOIN adjudicacion_proveedor ap ON f.fact_id = ap.fact_id
+            WHERE f.snapshot_id = ?
+            GROUP BY 1, 2
+        """, [args.snapshot_id]).fetchall()
 
     src_sup_map = {(r[0], r[1]): r[2] for r in src_sup_award}
     dw_sup_map = {(r[0], r[1]): r[2] for r in dw_sup_award}
-    all_keys = set(src_sup_map.keys()) | set(dw_sup_map.keys())
+    all_award_keys = {(r[0], r[1]) for r in src_all_awards}
 
     mismatch = 0
     missing_in_dw = 0
     extra_in_dw = 0
+    awards_sin_proveedor_origen = 0
+    awards_sin_proveedor_dw = 0
 
-    for k in all_keys:
+    for k in all_award_keys:
         s = src_sup_map.get(k, 0)
         d = dw_sup_map.get(k, 0)
         if s != d:
@@ -256,16 +349,23 @@ def main():
                 missing_in_dw += 1
             elif s == 0 and d > 0:
                 extra_in_dw += 1
+        if s == 0:
+            awards_sin_proveedor_origen += 1
+        if d == 0:
+            awards_sin_proveedor_dw += 1
 
-    print(f"Awards con proveedores en origen: {len(src_sup_map):,}")
-    print(f"Awards con proveedores en DW:     {len(dw_sup_map):,}")
+    print(f"Total awards en origen:           {len(all_award_keys):,}")
+    print(f"Awards CON proveedores en origen: {len(src_sup_map):,}")
+    print(f"Awards SIN proveedor en origen:   {awards_sin_proveedor_origen:,}")
+    print(f"Awards CON proveedores en DW:     {sum(1 for v in dw_sup_map.values() if v > 0):,}")
+    print(f"Awards SIN proveedor en DW:       {awards_sin_proveedor_dw:,}")
     print(f"Discrepancias en conteo:          {mismatch:,}")
     print(f"  Faltantes en DW:                 {missing_in_dw:,}")
     print(f"  Extra en DW:                     {extra_in_dw:,}")
 
     if args.mode == "detail" and mismatch > 0:
         print("\nPrimeras 20 discrepancias:")
-        for i, k in enumerate(sorted(all_keys)[:20]):
+        for i, k in enumerate(sorted(all_award_keys)[:20]):
             s = src_sup_map.get(k, 0)
             d = dw_sup_map.get(k, 0)
             if s != d:
@@ -277,10 +377,10 @@ def main():
     print("=" * 60)
 
     # Tomar muestra de awards para comparar campo a campo
-    sample = src.execute("""
+    sample = src.execute(f"""
         SELECT ocid, id as award_id, amount, currency, status, date,
                contractPeriod_startDate
-        FROM awards_src
+        FROM {awards_view}
         WHERE amount != ''
         ORDER BY RANDOM()
         LIMIT 1000
