@@ -135,7 +135,7 @@ def export_dw_to_arrow(db_path: Path, snapshot_id: str, output_dir: Path):
     return awards_table, releases_table, scale
 
 
-def build_expected(family: str, awards_table: pa.Table, releases_table: pa.Table, scale: int):
+def build_expected(family: str, awards_table: pa.Table, releases_table: pa.Table, scale: int, validate_joins: bool = True):
     """Construye salida esperada usando Python stdlib (pandas/polars) - NO motores nativos."""
     awards_pd = awards_table.to_pandas(types_mapper=pd.ArrowDtype)
     releases_pd = releases_table.to_pandas(types_mapper=pd.ArrowDtype)
@@ -164,9 +164,14 @@ def build_expected(family: str, awards_table: pa.Table, releases_table: pa.Table
 
     elif family == "joins":
         # Left join awards con releases en ocid
-        expected = awards_pd.merge(
-            releases_pd, on="ocid", how="left", validate="many_to_one"
-        )
+        if validate_joins:
+            expected = awards_pd.merge(
+                releases_pd, on="ocid", how="left", validate="many_to_one"
+            )
+        else:
+            expected = awards_pd.merge(
+                releases_pd, on="ocid", how="left"
+            )
         schema = pa.schema([
             *awards_table.schema,
             pa.field("release_date", pa.string()),
@@ -187,7 +192,7 @@ def build_expected(family: str, awards_table: pa.Table, releases_table: pa.Table
     raise ValueError(f"Familia desconocida: {family}")
 
 
-def run_native_outputs(family: str, awards_table: pa.Table, releases_table: pa.Table, scale: int):
+def run_native_outputs(family: str, awards_table: pa.Table, releases_table: pa.Table, scale: int, validate_joins: bool = True):
     """Ejecuta la transformación en los 3 motores nativos."""
     outputs = {}
 
@@ -214,9 +219,14 @@ def run_native_outputs(family: str, awards_table: pa.Table, releases_table: pa.T
         outputs["pandas"] = make_table_no_metadata(df, awards_table.schema)
     elif family == "joins":
         releases_pd = releases_table.to_pandas(types_mapper=pd.ArrowDtype)
-        df = awards_pd.merge(
-            releases_pd, on="ocid", how="left", validate="many_to_one"
-        )
+        if validate_joins:
+            df = awards_pd.merge(
+                releases_pd, on="ocid", how="left", validate="many_to_one"
+            )
+        else:
+            df = awards_pd.merge(
+                releases_pd, on="ocid", how="left"
+            )
         schema = pa.schema([
             *awards_table.schema,
             pa.field("release_date", pa.string()),
@@ -244,9 +254,14 @@ def run_native_outputs(family: str, awards_table: pa.Table, releases_table: pa.T
                                               "value_state", "currency_state", "amount_state")
     elif family == "joins":
         releases_pl = pl.from_arrow(releases_table)
-        outputs["polars"] = awards_pl.join(
-            releases_pl, on="ocid", how="left", validate="m:1"
-        )
+        if validate_joins:
+            outputs["polars"] = awards_pl.join(
+                releases_pl, on="ocid", how="left", validate="m:1"
+            )
+        else:
+            outputs["polars"] = awards_pl.join(
+                releases_pl, on="ocid", how="left"
+            )
     elif family == "aggregations":
         outputs["polars"] = awards_pl.group_by("currency").agg(
             pl.len().cast(pl.Int64).alias("award_count")
@@ -286,9 +301,12 @@ def compare_tables(ef, left, right, contract, policy, work_dir: Path):
     return outcome
 
 
-def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
+def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path, validate_joins: bool = True, families: list = None):
     """Ejecuta las 3 comparaciones EquiFrame."""
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    if families is None:
+        families = list(FAMILIES)
 
     # Exportar datos del DW
     awards_table, releases_table, scale = export_dw_to_arrow(db_path, snapshot_id, output_dir / "export")
@@ -302,7 +320,7 @@ def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
 
     results = {}
 
-    for family in FAMILIES:
+    for family in families:
         print(f"\n{'='*60}")
         print(f"FAMILIA: {family}")
         print(f"{'='*60}")
@@ -312,7 +330,7 @@ def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
 
         # Construir expected (stdlib)
         print("  Construyendo expected (stdlib)...")
-        expected = build_expected(family, awards_table, releases_table, scale)
+        expected = build_expected(family, awards_table, releases_table, scale, validate_joins=validate_joins)
 
         # Guardar expected
         with pa.OSFile(str(family_dir / "expected.arrow"), "wb") as sink, \
@@ -334,7 +352,7 @@ def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
 
         # Ejecutar motores nativos
         print("  Ejecutando motores nativos...")
-        native_outputs = run_native_outputs(family, awards_table, releases_table, scale)
+        native_outputs = run_native_outputs(family, awards_table, releases_table, scale, validate_joins=validate_joins)
 
         # Comparar cada motor contra expected
         family_results = {"expected_rows": expected.num_rows, "engines": {}}
@@ -379,7 +397,7 @@ def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
     print(f"{'='*60}")
 
     all_pass = True
-    for family in FAMILIES:
+    for family in families:
         print(f"\n{family}:")
         for engine, res in results[family]["engines"].items():
             status = "PASS" if res["state"] == "equivalent" and res["complete"] else "FAIL"
@@ -397,7 +415,7 @@ def run_comparisons(db_path: Path, snapshot_id: str, output_dir: Path):
     summary = {
         "schema": "equiframe.sercop-2025-comparison.v1",
         "snapshot_id": snapshot_id,
-        "families": FAMILIES,
+        "families": families,
         "engines": ENGINES,
         "results": results,
         "all_passed": all_pass,
@@ -422,6 +440,8 @@ def main():
     parser.add_argument("--db-path", type=Path, required=True, help="Ruta a base DuckDB DW")
     parser.add_argument("--snapshot-id", required=True, help="ID del snapshot (ej: 20251012)")
     parser.add_argument("--output", type=Path, default=Path("equiframe_results"), help="Directorio de salida")
+    parser.add_argument("--no-validate-joins", action="store_true", help="Deshabilitar validación de joins (many_to_one/m:1) para datos reales grandes")
+    parser.add_argument("--families", nargs="+", choices=FAMILIES, default=list(FAMILIES), help="Familias a ejecutar (default: todas)")
     args = parser.parse_args()
 
     # Configurar threads
@@ -430,8 +450,12 @@ def main():
     import os
     os.environ["POLARS_MAX_THREADS"] = "1"
 
+    validate_joins = not args.no_validate_joins
+    if not validate_joins:
+        print("Validación de joins DESHABILITADA (modo producción datos reales)")
+
     try:
-        success = run_comparisons(args.db_path, args.snapshot_id, args.output)
+        success = run_comparisons(args.db_path, args.snapshot_id, args.output, validate_joins=validate_joins, families=args.families)
         return 0 if success else 1
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
